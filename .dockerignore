@@ -1,6 +1,5 @@
 *
 !Dockerfile
-!t-2_logistics.sql
 !t-2_logistics_id_ranges.sql
 !docker/
 !docker/**

@@ -60,7 +60,7 @@ BEGIN
 END;
 $$;
 
--- При начальном COPY состав рейса загружается после его карточки в той же транзакции.
+-- При начальной загрузке состав рейса добавляется после его карточки в той же транзакции.
 CREATE CONSTRAINT TRIGGER mark_dispatched_orders
     AFTER INSERT OR UPDATE OF depart_at ON logistics.trips
     DEFERRABLE INITIALLY DEFERRED

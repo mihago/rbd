@@ -49,102 +49,41 @@ subscribe moscow tver 'pub_clients, pub_dispatched'
 subscribe tver office 'pub_reference'
 subscribe tver moscow 'pub_clients, pub_dispatched'
 
-work_dir=$(mktemp -d)
-stage_db="logistics_seed_${work_dir##*.}"
-stage_created=false
-cleanup() {
-    if [[ $stage_created == true ]]; then
-        dropdb -h office "$stage_db"
-    fi
-    rm -f -- "$work_dir"/*.csv "$work_dir"/*.sql
-    rmdir -- "$work_dir"
-}
-trap cleanup EXIT
-createdb -h office "$stage_db"
-stage_created=true
-db office -d "$stage_db" -q -f /lab/source/t-2_logistics.sql -f /lab/seed-cohort.sql
-
 phase_query() {
     printf "SELECT EXISTS (SELECT 1 FROM logistics_setup.seed_phase WHERE source_node = '%s' AND phase = '%s')" "$1" "$2"
 }
 
 seed_batch() {
-    local node=$1 phase=$2 spec table query csv import_sql
-    shift 2
+    local node=$1 phase=$2
     if [[ $(db "$node" -Atc "$(phase_query "$node" "$phase")") == t ]]; then
         printf '%s / %s: загрузка уже выполнена\n' "$node" "$phase"
         return
     fi
 
     printf '%s / %s\n' "$node" "$phase"
-    import_sql="$work_dir/$node-$phase.sql"
-    for spec in "$@"; do
-        table=${spec%%=*}
-        query="SELECT * FROM logistics.$table"
-        if [[ $spec == *=* ]]; then
-            query=${spec#*=}
-        fi
-        csv="$work_dir/$node-$table.csv"
-        db office -d "$stage_db" -c "COPY ($query) TO STDOUT (FORMAT csv)" > "$csv"
-        printf "\\\\copy logistics.%s FROM '%s' (FORMAT csv)\n" "$table" "$csv" >> "$import_sql"
-    done
-    printf "INSERT INTO logistics_setup.seed_phase (source_node, phase) VALUES ('%s', '%s');\n" \
-        "$node" "$phase" >> "$import_sql"
-    db "$node" --single-transaction -f "$import_sql"
+    db "$node" --single-transaction -v "$phase=true" -f "/lab/seed-$node.sql" \
+        -c "INSERT INTO logistics_setup.seed_phase (source_node, phase) VALUES ('$node', '$phase')"
 }
 
-seed_batch office reference \
-    'logisticspoints=SELECT * FROM logistics.logisticspoints WHERE point_id IN (1, 2)' \
-    cargotypes orderstatuses vehicletypes zonetypes \
-    'routes=SELECT * FROM cohort.routes' \
-    'workers=SELECT * FROM logistics.workers WHERE point_id IN (1, 2)' drivers vehicles
+seed_regional_phase() {
+    local phase=$1 publisher subscriber
+    shift
+    for publisher in moscow tver; do
+        seed_batch "$publisher" "$phase"
+    done
+    for publisher in moscow tver; do
+        for subscriber in "$@"; do
+            wait_for "$subscriber" "$(phase_query "$publisher" "$phase")"
+        done
+    done
+}
 
+seed_batch office reference
 for node in moscow tver; do
     wait_for "$node" "$(phase_query office reference)"
 done
 
-seed_lists() {
-    local node=$1 point_id=$2
-    local lower=$((point_id * 1000000)) upper=$(((point_id + 1) * 1000000))
-    seed_batch "$node" clients_and_places \
-        "clients=SELECT * FROM logistics.clients WHERE client_id >= $lower AND client_id < $upper" \
-        "storageplaces=SELECT * FROM logistics.storageplaces WHERE point_id = $point_id"
-}
-
-seed_lists moscow 1
-seed_lists tver 2
-for publisher in moscow tver; do
-    for subscriber in office moscow tver; do
-        wait_for "$subscriber" "$(phase_query "$publisher" clients_and_places)"
-    done
-done
-
-seed_orders_and_trips() {
-    local node=$1 point_id=$2
-    seed_batch "$node" orders_and_trips \
-        "orders=SELECT o.*, false FROM cohort.orders AS o WHERE origin_point_id = $point_id" \
-        "trips=SELECT t.* FROM cohort.trips AS t JOIN cohort.routes AS r USING (route_code) WHERE r.start_point_id = $point_id" \
-        "ordertrips=SELECT ot.*, false FROM cohort.ordertrips AS ot JOIN cohort.trips AS t USING (trip_number) JOIN cohort.routes AS r USING (route_code) WHERE r.start_point_id = $point_id"
-}
-
-seed_orders_and_trips moscow 1
-seed_orders_and_trips tver 2
-for publisher in moscow tver; do
-    for subscriber in office moscow tver; do
-        wait_for "$subscriber" "$(phase_query "$publisher" orders_and_trips)"
-    done
-done
-
-seed_activity() {
-    local node=$1 point_id=$2
-    seed_batch "$node" history_and_storage \
-        "orderstatushistory=SELECT h.* FROM logistics.orderstatushistory AS h JOIN cohort.orders AS o USING (order_id) WHERE h.point_id = $point_id" \
-        "orderstorage=SELECT s.* FROM logistics.orderstorage AS s JOIN cohort.orders AS o USING (order_id) JOIN logistics.storageplaces AS p USING (place_id) WHERE p.point_id = $point_id"
-}
-
-seed_activity moscow 1
-seed_activity tver 2
-for publisher in moscow tver; do
-    wait_for office "$(phase_query "$publisher" history_and_storage)"
-done
+seed_regional_phase clients_and_places office moscow tver
+seed_regional_phase orders_and_trips office moscow tver
+seed_regional_phase history_and_storage office
 printf 'Начальные данные загружены, обмен завершен.\n'

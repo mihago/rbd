@@ -37,6 +37,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 - [`portal/web`](portal/web) — React.
 - [`portal/server`](portal/server) — Express и обращения к PostgreSQL.
 - [`compose.yaml`](compose.yaml), [`Dockerfile`](Dockerfile) и [`portal/Dockerfile`](portal/Dockerfile) — образы и контейнеры трёх узлов.
-- [`t-2_logistics.sql`](t-2_logistics.sql) и [`docker/setup.sh`](docker/setup.sh) — исходный SQL и распределённая загрузка данных.
+- [`docker/schema.sql`](docker/schema.sql) и [`docker/setup.sh`](docker/setup.sh) — общая схема и поэтапная загрузка данных на три узла.
 
 Устройство репликации описано в [T2_POSTGRESQL.md](T2_POSTGRESQL.md). О функциях кабинетов и управлении учётками см. [документацию портала](portal/README.md).

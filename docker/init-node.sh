@@ -3,8 +3,7 @@ set -euo pipefail
 
 psql_node=(psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB")
 
-# Первая транзакция исходного файла содержит схему и btree_gist.
-sed -n '1,/^COMMIT;[[:space:]]*$/p' /lab/source/t-2_logistics.sql | "${psql_node[@]}"
+"${psql_node[@]}" -f /lab/schema.sql
 
 min_id=$((NODE_NUMBER * 1000000000000 + 1))
 max_id=$(((NODE_NUMBER + 1) * 1000000000000 - 1))
