@@ -50,7 +50,7 @@ const cookieName = "rbd_portal_" + nodeId;
 const cookie = {httpOnly: true, sameSite: "strict" as const, path: "/"};
 const db = new Pool({connectionTimeoutMillis: 4000, max: 8});
 db.on("error", () => console.error("Потеряно соединение с локальной БД."));
-const admin = getAdminAccess(nodeId);
+const admin = await getAdminAccess(nodeId);
 const staff = getStaffAccess(nodeId);
 const dummyHash = await hashPassword(randomBytes(32).toString("hex"));
 

@@ -30,6 +30,7 @@ x-portal: &portal
   build: ./portal
   profiles: [portal]
   env_file:
+    - ./portal/demo-db.env
     - path: ./portal/.env.staff.local
       required: false
   environment: &portal-environment
@@ -72,7 +73,8 @@ services:
     image: rbd-logistics-postgres:17
     pull_policy: never
     profiles: [tools]
-    env_file:
+    env_file: &office-portal-env
+      - ./portal/demo-db.env
       - path: ./portal/.local/bootstrap-admin.env
         required: false
       - path: ./portal/.env.admin.local
@@ -86,13 +88,7 @@ services:
 
   portal-office:
     <<: *portal
-    env_file:
-      - path: ./portal/.local/bootstrap-admin.env
-        required: false
-      - path: ./portal/.env.admin.local
-        required: false
-      - path: ./portal/.env.staff.local
-        required: false
+    env_file: *office-portal-env
     depends_on:
       office:
         condition: service_healthy

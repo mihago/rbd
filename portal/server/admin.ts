@@ -1,11 +1,23 @@
 import {Pool} from "pg";
 import type {Cabinet, StaffAccount, StaffSource} from "../protocol.js";
+import {hashPassword} from "./credentials.js";
+import {readDemoLogins} from "./demo-accounts.js";
 
-export function getAdminAccess(node: string) {
-  const login = process.env.PORTAL_ADMIN_LOGIN;
-  const passwordHash = process.env.PORTAL_ADMIN_PASSWORD_HASH;
+export async function getAdminAccess(node: string) {
   const dbPassword = process.env.PORTAL_ADMIN_DB_PASSWORD;
-  if (node !== "office" || !login || !passwordHash || !dbPassword) return null;
+  if (node !== "office" || !dbPassword) return null;
+
+  let login = process.env.PORTAL_ADMIN_LOGIN;
+  let passwordHash = process.env.PORTAL_ADMIN_PASSWORD_HASH;
+  if (login === undefined && passwordHash === undefined) {
+    const demoAdmin = (await readDemoLogins()).find(account => account.role === "admin");
+    if (demoAdmin) {
+      login = demoAdmin.login;
+      passwordHash = await hashPassword(demoAdmin.password);
+    }
+  }
+  if (!login || !passwordHash) return null;
+
   const db = new Pool({
     user: "logistics_portal_admin",
     password: dbPassword,

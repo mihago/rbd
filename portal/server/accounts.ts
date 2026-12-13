@@ -35,10 +35,8 @@ async function run() {
     return;
   }
   if (action === "seed-demo") {
-    const seed = await readPassword();
-    if (!/^[a-f0-9]{64}$/.test(seed)) throw new Error("Передайте 32-байтный ключ учебных учёток через stdin.");
-    const logins = await seedDemoAccounts(databaseConfig, seed);
-    console.log(Buffer.from(JSON.stringify(logins), "utf8").toString("base64"));
+    await seedDemoAccounts(databaseConfig);
+    console.log("Учебные учётные записи подготовлены.");
     return;
   }
   const officeRole = kind === "hr" || kind === "transport" || kind === "economy" ? kind : null;

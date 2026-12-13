@@ -78,14 +78,6 @@ docker compose up -d --no-build --no-deps portal-office
 
 У учётки работника пункта сохраняется привязка к карточке в `Workers`. Её можно создать в админке. Для служебных логинов ЦО команда `portal-accounts set` принимает тип `hr`, `transport` или `economy`. Например, `portal-accounts set hr t2-hr` с передачей начального пароля через стандартный ввод, как в примере для водителя.
 
-Скрипт `start.ps1` создаёт локальный пароль технической роли. При ручной установке перед запуском `/lab/setup-portal.sh` его можно задать через PowerShell.
-
-```powershell
-if (-not (Test-Path -LiteralPath 'portal/.env.staff.local')) {
-  $secret = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-  "PORTAL_STAFF_DB_PASSWORD='$secret'" | Set-Content -LiteralPath 'portal/.env.staff.local' -Encoding ascii
-  Remove-Variable secret
-}
-```
+Технические роли учебного стенда используют настройки из [demo-db.env](demo-db.env). Собственный пароль роли сотрудника можно задать в `portal/.env.staff.local` перед запуском настройки кабинетов.
 
 Приёмка рейса через `CALL logistics_ops.accept_trip` устанавливает время прибытия и приёмщика в представлении `logistics_ops.incoming_trips` и фиксирует склад и статусы в одной транзакции. Комментарий обновляется через `logistics_ops.destination_order_comments`. Транспорт вызывает `logistics_ops.plan_trip` на узле отправления. Экономический кабинет выполняет выборки из представлений `logistics_ops.report_*` в ЦО.
