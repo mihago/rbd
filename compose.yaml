@@ -1,0 +1,139 @@
+name: rbd-logistics
+
+x-db-environment: &db-environment
+  POSTGRES_DB: logistics
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: ${RBD_DB_PASSWORD:-logistics_local}
+  REPLICATION_PASSWORD: ${RBD_REPLICATION_PASSWORD:-logistics_replica_local}
+
+x-postgres: &postgres
+  image: rbd-logistics-postgres:17
+  pull_policy: never
+  command:
+    - postgres
+    - -c
+    - wal_level=logical
+    - -c
+    - max_replication_slots=12
+    - -c
+    - max_wal_senders=12
+    - -c
+    - timezone=Europe/Moscow
+  healthcheck:
+    test: [CMD, pg_isready, -h, '127.0.0.1', -U, postgres, -d, logistics]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+x-portal: &portal
+  image: rbd-logistics-portal:local
+  build: ./portal
+  profiles: [portal]
+  env_file:
+    - path: ./portal/.env.staff.local
+      required: false
+  environment: &portal-environment
+    PGDATABASE: logistics
+    PGUSER: logistics_portal
+    PGPASSWORD: ${PORTAL_DB_PASSWORD:-logistics_portal_lab}
+  healthcheck:
+    test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/api/node').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+
+services:
+  office:
+    <<: *postgres
+    build: .
+    environment:
+      <<: *db-environment
+      NODE_NUMBER: 0
+    ports: ['127.0.0.1:15432:5432']
+    volumes: [office-data:/var/lib/postgresql/data]
+
+  moscow:
+    <<: *postgres
+    environment:
+      <<: *db-environment
+      NODE_NUMBER: 1
+    ports: ['127.0.0.1:15433:5432']
+    volumes: [moscow-data:/var/lib/postgresql/data]
+
+  tver:
+    <<: *postgres
+    environment:
+      <<: *db-environment
+      NODE_NUMBER: 2
+    ports: ['127.0.0.1:15434:5432']
+    volumes: [tver-data:/var/lib/postgresql/data]
+
+  setup:
+    image: rbd-logistics-postgres:17
+    pull_policy: never
+    profiles: [tools]
+    env_file:
+      - path: ./portal/.local/bootstrap-admin.env
+        required: false
+      - path: ./portal/.env.admin.local
+        required: false
+      - path: ./portal/.env.staff.local
+        required: false
+    environment:
+      <<: *db-environment
+      PORTAL_DB_PASSWORD: ${PORTAL_DB_PASSWORD:-logistics_portal_lab}
+    command: [bash, /lab/setup.sh]
+
+  portal-office:
+    <<: *portal
+    env_file:
+      - path: ./portal/.local/bootstrap-admin.env
+        required: false
+      - path: ./portal/.env.admin.local
+        required: false
+      - path: ./portal/.env.staff.local
+        required: false
+    depends_on:
+      office:
+        condition: service_healthy
+    environment:
+      <<: *portal-environment
+      PGHOST: office
+      LOGISTICS_NODE: office
+    ports: ['127.0.0.1:18080:8080']
+
+  portal-moscow:
+    <<: *portal
+    depends_on:
+      moscow:
+        condition: service_healthy
+    environment:
+      <<: *portal-environment
+      PGHOST: moscow
+      LOGISTICS_NODE: moscow
+    ports: ['127.0.0.1:18081:8080']
+
+  portal-tver:
+    <<: *portal
+    depends_on:
+      tver:
+        condition: service_healthy
+    environment:
+      <<: *portal-environment
+      PGHOST: tver
+      LOGISTICS_NODE: tver
+    ports: ['127.0.0.1:18082:8080']
+
+  portal-accounts:
+    <<: *portal
+    profiles: [portal-admin]
+    environment:
+      <<: *db-environment
+      PGHOST: office
+    entrypoint: [node, dist/server/accounts.js]
+    command: []
+
+volumes:
+  office-data:
+  moscow-data:
+  tver-data:

@@ -1,0 +1,119 @@
+.role-choice-staff { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.role-choice-admin.role-choice-staff { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.role-choice-admin.role-choice-staff button:last-child { grid-column: auto; }
+.work-toolbar, .work-panel-header, .work-actions, .report-exchange {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem;
+}
+.work-toolbar { justify-content: space-between; margin-bottom: 1rem; }
+.work-toolbar .primary, .work-panel-header .primary, .work-actions .primary { margin-top: 0; }
+.staff-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .25rem;
+  background: #e5edf7;
+  border-radius: 10px;
+}
+.staff-tabs button {
+  padding: .48rem .72rem;
+  min-height: 40px;
+  color: #334a67;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  font-weight: 650;
+}
+.staff-tabs button[aria-pressed="true"] { color: #1b3e91; background: #fff; border-color: #cddcf0; }
+.work-panel-header {
+  justify-content: space-between;
+  padding: 1.05rem 1.2rem;
+}
+.work-search, .work-field { display: grid; gap: .25rem; min-width: 0; }
+.work-search { width: min(100%, 24rem); }
+.work-search span, .work-field span { color: #334a67; font-size: .9rem; font-weight: 620; }
+.work-search input, .work-field input, .work-field select, .work-field textarea {
+  min-height: 41px;
+  width: 100%;
+  border: 1px solid #aebed1;
+  border-radius: 7px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  padding: .45rem .58rem;
+}
+.work-field :is(input, textarea)[readonly], .work-field select[disabled] {
+  background-color: #e9ecef;
+  border-color: #bac4d0;
+  color: #465366;
+  opacity: 1;
+}
+.work-field select:focus-visible, .work-field textarea:focus-visible {
+  outline: 3px solid #4279db;
+  outline-offset: 2px;
+}
+.work-field textarea { resize: vertical; }
+.work-field small { color: var(--muted); font-size: .875rem; }
+.work-panel .operations-table th, .work-panel .operations-table td { padding: .7rem .9rem; }
+.work-panel .operations-table th { vertical-align: middle; }
+.work-panel .operations-table td { vertical-align: middle; }
+.work-panel .operations-table td:first-child { white-space: nowrap; }
+.work-actions { align-items: center; }
+.work-link { padding: 0; color: #1b3e91; border: 0; background: transparent; font-weight: 650; }
+.work-link:hover { text-decoration: underline; }
+.work-detail {
+  margin: 0 1.15rem 1rem;
+  padding: 1rem;
+  background: #f4f8ff;
+  border: 1px solid #ccdcef;
+  border-radius: 10px;
+}
+.work-detail h4 { margin: .85rem 0 .4rem; font-size: .95rem; }
+.work-detail .work-actions { margin: .8rem 0; }
+.work-note { white-space: pre-wrap; margin: .6rem 0; }
+.work-facts { display: flex; flex-wrap: wrap; gap: .6rem 1.85rem; margin-top: .65rem; }
+.work-facts dt { font-size: .875rem; color: var(--muted); }
+.work-facts dd { font-weight: 600; }
+.work-dialog { width: min(660px, calc(100% - 2rem)); }
+.work-dialog h2 { margin-bottom: .55rem; }
+.work-form-summary { color: var(--muted); margin-bottom: .65rem; }
+.work-fields {
+  border: 0;
+  margin: 0 0 .8rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  min-width: 0;
+}
+.work-fields > :has(textarea), .work-fields > .work-checklist { grid-column: 1 / -1; }
+.work-checklist {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .6rem .7rem;
+}
+.work-checklist legend { padding: 0 .32rem; }
+.work-checklist-hint { margin: 0 0 .55rem; color: var(--muted); font-size: .875rem; }
+.work-checklist-items { max-height: 165px; overflow: auto; }
+.work-check {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  margin: .3rem 0;
+  font-size: .925rem;
+}
+.work-success { background: #e1f4ea; color: #165a43; margin-bottom: 1rem; padding: .65rem .85rem; border-radius: 8px; }
+.report-filter { justify-content: start; }
+.report-exchange { margin-bottom: .8rem; color: var(--muted); font-size: .9rem; }
+.report-exchange span { padding: .2rem .5rem; }
+.report-exchange span:not(:first-child) { border-radius: 6px; background: #e3ecf7; }
+@media (max-width: 520px) {
+  .work-fields { grid-template-columns: minmax(0, 1fr); }
+  .work-toolbar .work-search, .work-panel-header .work-field { width: 100%; }
+  .work-panel .operations-table td, .work-panel .operations-table th { padding: .6rem; }
+  .work-detail { margin: 0 .7rem .9rem; padding: .75rem; }
+  .role-choice-staff:not(.role-choice-admin) button { padding-left: .25rem; padding-right: .25rem; font-size: .9rem; }
+}

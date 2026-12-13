@@ -1,0 +1,11 @@
+.env
+.env.*
+.local/
+node_modules/
+dist/
+*.log
+*.dump
+*.bak
+*.docx
+*.pdf
+/T2_COMMAND_LOG.md
