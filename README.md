@@ -4,13 +4,21 @@
 
 ## Запуск после клонирования
 
-Запустите Docker Desktop с контейнерами Linux. В PowerShell из корня клонированного репозитория выполните одну команду.
+**Windows.** Запустите Docker Desktop с контейнерами Linux. Выполните команду в PowerShell из корня клонированного репозитория.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
-Для запуска из PowerShell 7 подходит `pwsh -File ./start.ps1`. Node.js и PostgreSQL запускаются в контейнерах. Требуется Docker Compose v2.24 или новее. [Документация Docker Compose](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/#additional-information-1)
+Для запуска из PowerShell 7 подходит `pwsh -File ./start.ps1`.
+
+**Linux и macOS.** Запустите Docker Engine на Linux или Docker Desktop на macOS. В Bash из корня клонированного репозитория выполните команду.
+
+```bash
+./start.sh
+```
+
+Для обоих способов требуется Docker Compose v2.24 или новее. Node.js и PostgreSQL запускаются в контейнерах. [Документация Docker Compose](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/#additional-information-1)
 
 Скрипт собирает образы, поднимает три узла PostgreSQL, настраивает подписки и загружает учебные справочники, клиентов, заказы, рейсы и историю операций. Затем он настраивает права для кабинетов, создаёт учебные учётки и запускает портал на каждом узле.
 
